@@ -17,3 +17,6 @@ export { default as ActivityLog } from './ActivityLog.js';
 export { default as EmailLog } from './EmailLog.js';
 export { default as EmailJob } from './EmailJob.js';
 export { default as SystemSetting } from './SystemSetting.js';
+
+export { default as Quiz } from './Quiz.js';
+export { default as QuizAttempt } from './QuizAttempt.js';

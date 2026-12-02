@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { BookOpen, ClipboardList, FolderGit2, History, Megaphone, LayoutDashboard, Layers, Mail, Settings, UserPlus, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, FolderGit2, History, Megaphone, LayoutDashboard, Layers, Mail, Settings, UserPlus, Users, Brain } from 'lucide-react';
 import AppShell from '../components/common/AppShell';
 import { adminApi } from '../api/adminApi';
 import { PATHS } from '../constants';
@@ -10,6 +10,7 @@ const nav = [
   { to: '/admin/applications', label: 'আবেদন', icon: UserPlus },
   { to: '/admin/members', label: 'সদস্য', icon: Users },
   { to: '/admin/tasks', label: 'টাস্ক', icon: ClipboardList },
+  { to: '/admin/quizzes', label: 'স্মার্ট কুইজ', icon: Brain },
   { to: '/admin/submissions', label: 'সাবমিশন', icon: FolderGit2 },
   { to: '/admin/groups', label: 'গ্রুপ', icon: Layers },
   { to: '/admin/resources', label: 'রিসোর্স', icon: BookOpen },

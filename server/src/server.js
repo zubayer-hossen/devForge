@@ -18,6 +18,10 @@ async function start() {
 
   if (!services.turnstile()) console.warn('সতর্কতা: TURNSTILE_SECRET_KEY নেই, বট-যাচাই বন্ধ আছে।');
   const providerOk = env.emailProvider === 'resend' ? services.resend() : services.brevo();
+  const senderAddress = env.emailProvider === 'resend' ? env.resend.fromEmail : env.brevo.senderEmail;
+  if (senderAddress && /@(gmail|googlemail|yahoo|outlook|hotmail)\\./i.test(senderAddress)) {
+    console.warn('সতর্কতা: ব্যক্তিগত mailbox domain থেকে transactional email পাঠালে authentication/alignment সমস্যা হতে পারে। নিজস্ব domain authenticate করে sender ব্যবহার করুন।');
+  }
   if (!providerOk) {
     console.warn(`সতর্কতা: ইমেইল প্রোভাইডার (${env.emailProvider}) কনফিগার করা নেই।${env.isProd ? ' ইমেইল পাঠানো যাবে না!' : ' ডেভেলপমেন্টে ইমেইল টার্মিনালে দেখানো হবে।'}`);
   }

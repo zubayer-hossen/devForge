@@ -52,6 +52,9 @@ const Notifications = lazy(() => import('../pages/member/Notifications'));
 const Leaderboard = lazy(() => import('../pages/member/Leaderboard'));
 const Achievements = lazy(() => import('../pages/member/Achievements'));
 const MemberTasks = lazy(() => import('../pages/member/MemberTasks'));
+const MemberQuizzes = lazy(() => import('../pages/member/Quizzes'));
+const QuizExam = lazy(() => import('../pages/member/QuizExam'));
+const AdminQuizzes = lazy(() => import('../pages/admin/Quizzes'));
 const MemberTaskDetail = lazy(() => import('../pages/member/MemberTaskDetail'));
 
 const WAITING = [STATUS.PENDING_APPROVAL, STATUS.WAITLISTED, STATUS.SUSPENDED];
@@ -108,6 +111,8 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<MemberLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="tasks" element={<MemberTasks />} />
+            <Route path="quizzes" element={<MemberQuizzes />} />
+            <Route path="quizzes/:id" element={<QuizExam />} />
             <Route path="tasks/:id" element={<MemberTaskDetail />} />
             <Route path="submissions" element={<MemberSubmissions />} />
             <Route path="submissions/new" element={<SubmissionForm />} />
@@ -136,6 +141,7 @@ export default function AppRoutes() {
             <Route path="members" element={<Members />} />
             <Route path="members/:id" element={<MemberDetail />} />
             <Route path="tasks" element={<Tasks />} />
+            <Route path="quizzes" element={<AdminQuizzes />} />
             <Route path="tasks/new" element={<TaskForm />} />
             <Route path="tasks/:id" element={<TaskView />} />
             <Route path="tasks/:id/edit" element={<TaskForm />} />

@@ -4,6 +4,10 @@ const get = (url, params) => api.get(url, { params }).then((r) => r.data.data);
 const mutate = (method, url, data) => api({ method, url, data }).then((r) => r.data); // { message, data }
 
 export const adminApi = {
+  quizzes: () => get('/admin/quizzes'),
+  createQuiz: (body) => mutate('post', '/admin/quizzes', body),
+  updateQuiz: (id, body) => mutate('put', `/admin/quizzes/${id}`, body),
+  setQuizStatus: (id, status) => mutate('patch', `/admin/quizzes/${id}/status`, { status }),
   stats: () => get('/admin/stats'),
   counts: () => get('/admin/counts'),
   applications: (params) => get('/admin/applications', params),

@@ -1,0 +1,13 @@
+import * as svc from '../services/quiz.service.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ok } from '../utils/response.js';
+export const adminList = asyncHandler(async (_req,res)=>ok(res,await svc.adminList()));
+export const create = asyncHandler(async (req,res)=>ok(res,await svc.createQuiz(req.body,req.user),'কুইজ তৈরি হয়েছে',201));
+export const update = asyncHandler(async (req,res)=>ok(res,await svc.updateQuiz(req.params.id,req.body),'কুইজ আপডেট হয়েছে'));
+export const status = asyncHandler(async (req,res)=>ok(res,await svc.publishQuiz(req.params.id,req.body.status),'কুইজের অবস্থা পরিবর্তন হয়েছে'));
+export const memberList = asyncHandler(async (req,res)=>ok(res,await svc.memberList(req.user)));
+export const start = asyncHandler(async (req,res)=>ok(res,await svc.startAttempt(req.params.id,req.user),'পরীক্ষা শুরু হয়েছে',201));
+export const integrity = asyncHandler(async (req,res)=>ok(res,await svc.logIntegrity(req.params.id,req.user,req.body)));
+export const submit = asyncHandler(async (req,res)=>ok(res,await svc.submitAttempt(req.params.id,req.user,req.body.answers),'পরীক্ষা জমা হয়েছে'));
+export const leaderboard = asyncHandler(async (req,res)=>ok(res,await svc.quizLeaderboard(req.params.id)));
+export const mine = asyncHandler(async (req,res)=>ok(res,await svc.myAttempts(req.user)));

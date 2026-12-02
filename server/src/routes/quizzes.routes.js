@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import * as c from '../controllers/quiz.controller.js';
+import { authenticate, requireApproved, requireAdmin } from '../middlewares/auth.js';
+const r = Router();
+const examLimiter = rateLimit({ windowMs: 60_000, max: 20, standardHeaders: true, legacyHeaders: false });
+r.use(authenticate, requireApproved);
+r.get('/', c.memberList);
+r.get('/mine', c.mine);
+r.get('/:id/leaderboard', c.leaderboard);
+r.post('/:id/start', examLimiter, c.start);
+r.post('/attempts/:id/integrity', examLimiter, c.integrity);
+r.post('/attempts/:id/submit', examLimiter, c.submit);
+export default r;

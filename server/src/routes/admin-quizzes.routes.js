@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import * as c from '../controllers/quiz.controller.js';
+import { authenticate, requireApproved, requireAdmin } from '../middlewares/auth.js';
+import { validate } from '../middlewares/validate.js';
+import { quizSchema, quizUpdateSchema, quizStatusSchema, quizIdParam } from '../validators/quiz.validator.js';
+const r = Router();
+r.use(authenticate, requireApproved, requireAdmin);
+r.get('/', c.adminList);
+r.post('/', validate(quizSchema), c.create);
+r.put('/:id', validate(quizIdParam, 'params'), validate(quizUpdateSchema), c.update);
+r.patch('/:id/status', validate(quizIdParam, 'params'), validate(quizStatusSchema), c.status);
+export default r;

@@ -21,6 +21,8 @@ import {
   announcementsRouter,
 } from "./routes/library.routes.js";
 import forumRoutes from "./routes/forum.routes.js";
+import quizRoutes from "./routes/quizzes.routes.js";
+import adminQuizRoutes from "./routes/admin-quizzes.routes.js";
 import {
   notificationsRouter,
   leaderboardRouter,
@@ -62,6 +64,7 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/public", publicRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/admin/quizzes", adminQuizRoutes);
   app.use("/api/me", meRoutes);
   app.use("/api/tasks", taskRoutes);
   app.use("/api/submissions", submissionRoutes);
@@ -70,6 +73,7 @@ export function createApp() {
   app.use("/api/forum", forumRoutes);
   app.use("/api/notifications", notificationsRouter);
   app.use("/api/leaderboard", leaderboardRouter);
+  app.use("/api/quizzes", quizRoutes);
   // পরবর্তী ধাপগুলোতে /api/admin, /api/tasks ইত্যাদি রুট এখানে যুক্ত হবে।
 
   app.use(notFound);

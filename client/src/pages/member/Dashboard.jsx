@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
-  AlertTriangle, BookOpen, CalendarClock, CheckCircle2, ClipboardList, Flame, FolderGit2, Hourglass, Megaphone, Pin, Star, Trophy,
+  AlertTriangle, BookOpen, CalendarClock, CheckCircle2, ClipboardList, Flame, FolderGit2, Hourglass, Megaphone, Pin, Star, Trophy, Brain,
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Alert from '../../components/ui/Alert';
@@ -68,6 +68,7 @@ export default function Dashboard() {
   usePageTitle('ড্যাশবোর্ড');
   const user = useSelector((s) => s.auth.user);
   const { data, loading, error, reload } = useFetch(() => memberApi.dashboard(), []);
+  const { data: quizzes } = useFetch(() => memberApi.quizzes(), []);
 
   if (loading && !data) return <DashboardSkeleton user={user} />;
   if (error && !data) return <Alert variant="error">{error} <button type="button" onClick={reload} className="font-semibold underline">আবার চেষ্টা করুন</button></Alert>;
@@ -105,6 +106,17 @@ export default function Dashboard() {
           </div>
         </Card>
       </section>
+
+      <Section icon={Brain} title="Smart Quiz Arena" to="/dashboard/quizzes">
+        {!quizzes?.length ? <EmptyState icon={Brain} title="এখনো কোনো কুইজ নেই" text="অ্যাডমিন কুইজ প্রকাশ করলে এখানে দেখতে পাবেন।" /> : (
+          <ul className="divide-y divide-slate-200 dark:divide-white/10">
+            {quizzes.slice(0, 3).map((q) => <li key={q._id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div><Link to={`/dashboard/quizzes/${q._id}`} className="font-medium text-brand-600 hover:underline dark:text-brand-300">{q.title}</Link><p className="text-xs text-slate-500">{q.durationMinutes} মিনিট • {q.totalQuestions} প্রশ্ন • {q.points} পয়েন্ট</p></div>
+              <Badge tone={q.canStart ? 'green' : 'slate'}>{q.canStart ? 'অংশগ্রহণ করুন' : 'Unavailable'}</Badge>
+            </li>)}
+          </ul>
+        )}
+      </Section>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Section icon={CalendarClock} title="আসন্ন ডেডলাইন" to="/dashboard/tasks">

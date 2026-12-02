@@ -4,6 +4,12 @@ const data = (p) => p.then((r) => r.data.data);
 const mutate = (method, url, body) => api({ method, url, data: body }).then((r) => r.data); // { message, data }
 
 export const memberApi = {
+  quizzes: () => data(api.get('/quizzes')),
+  startQuiz: (id) => mutate('post', `/quizzes/${id}/start`),
+  submitQuiz: (id, answers) => mutate('post', `/quizzes/attempts/${id}/submit`, { answers }),
+  logQuizIntegrity: (id, event) => mutate('post', `/quizzes/attempts/${id}/integrity`, event),
+  quizLeaderboard: (id) => data(api.get(`/quizzes/${id}/leaderboard`)),
+  myQuizAttempts: () => data(api.get('/quizzes/mine')),
   dashboard: () => data(api.get('/me/dashboard')),
   tasks: (params) => data(api.get('/tasks', { params })),
   task: (id) => data(api.get(`/tasks/${id}`)),
