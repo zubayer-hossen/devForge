@@ -23,6 +23,8 @@ const ACTIONS = {
   FORUM_POST_UNHIDDEN: 'ফোরাম পোস্ট আবার দেখানো', FORUM_POST_PINNED: 'ফোরাম পোস্ট পিন', FORUM_POST_UNPINNED: 'ফোরাম পোস্ট আনপিন',
   FORUM_COMMENT_HIDDEN: 'ফোরাম মন্তব্য লুকানো', FORUM_COMMENT_UNHIDDEN: 'ফোরাম মন্তব্য আবার দেখানো', FORUM_REPORTS_DISMISSED: 'রিপোর্ট নিষ্পত্তি',
   RESOURCE_CREATED: 'রিসোর্স যোগ', RESOURCE_UPDATED: 'রিসোর্স সম্পাদনা', RESOURCE_DELETED: 'রিসোর্স মুছে ফেলা',
+  CLASS_SESSION_CREATED: 'ক্লাস সেশন তৈরি', ATTENDANCE_CODE_ISSUED: 'Attendance code তৈরি/Refresh', CLASS_SESSION_CLOSED: 'ক্লাস সেশন বন্ধ',
+  CLASS_ATTENDANCE_CHECKED_IN: 'সদস্যের Attendance', CLASS_ATTENDANCE_MARKED_BY_ADMIN: 'অ্যাডমিনের মাধ্যমে Attendance',
   ANNOUNCEMENT_CREATED: 'ঘোষণা তৈরি', ANNOUNCEMENT_UPDATED: 'ঘোষণা সম্পাদনা', ANNOUNCEMENT_DELETED: 'ঘোষণা মুছে ফেলা', ANNOUNCEMENT_PUBLISHED: 'ঘোষণা প্রকাশ',
   ANNOUNCEMENT_SCHEDULED: 'ঘোষণার সময় নির্ধারণ', ANNOUNCEMENT_UNSCHEDULED: 'নির্ধারিত প্রকাশ বাতিল', ANNOUNCEMENT_UNPUBLISHED: 'ঘোষণা ড্রাফটে ফেরানো',
   SUBMISSION_CREATED: 'সাবমিশন জমা', SUBMISSION_UPDATED: 'সাবমিশন সম্পাদনা', SUBMISSION_RESUBMITTED: 'সাবমিশন আবার জমা',
@@ -49,7 +51,7 @@ export const SUBMISSION_STATUS_LABEL = {
 export const SUBMISSION_STATUS_TONE = { SUBMITTED: 'blue', UNDER_REVIEW: 'amber', APPROVED: 'green', REJECTED: 'red', REVISION_REQUESTED: 'amber' };
 
 export const RESOURCE_TYPE_LABEL = {
-  FIGMA: 'Figma', GITHUB: 'GitHub', GOOGLE_DRIVE: 'Google Drive', GOOGLE_DOCS: 'Google Docs', PDF: 'PDF', YOUTUBE: 'YouTube',
+  FIGMA: 'Figma', GITHUB: 'GitHub', GOOGLE_DRIVE: 'Google Drive', GOOGLE_DOCS: 'Google Docs', PDF: 'PDF', YOUTUBE: 'YouTube', VIDEO: 'ভিডিও লেসন',
   DOCUMENTATION: 'ডকুমেন্টেশন', ROADMAP: 'রোডম্যাপ', CODING_CHALLENGE: 'কোডিং চ্যালেঞ্জ', OTHER: 'অন্যান্য',
 };
 export const ANNOUNCEMENT_STATUS_LABEL = { DRAFT: 'ড্রাফট', SCHEDULED: 'নির্ধারিত', PUBLISHED: 'প্রকাশিত' };

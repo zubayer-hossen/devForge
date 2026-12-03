@@ -50,7 +50,7 @@ export const memberUpdateSchema = z.object({
 // SVG/HTML আপলোড XSS ঝুঁকি তৈরি করে, তাই অনুমোদিত MIME তালিকা সীমিত
 export const ALLOWED_UPLOAD_MIME = [
   'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-  'application/pdf', 'application/zip', 'text/plain', 'application/json',
+  'application/pdf', 'application/zip', 'text/plain', 'application/json', 'video/mp4', 'video/webm',
 ];
 
 const timezone = z.string().max(60).refine((tz) => {

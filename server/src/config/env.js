@@ -92,6 +92,14 @@ export const env = Object.freeze({
     apiSecret: get("CLOUDINARY_API_SECRET"),
   },
 
+  // Cloudflare R2 (S3-compatible API). Keep credentials server-side only.
+  r2: {
+    accountId: get("R2_ACCOUNT_ID"),
+    bucket: get("R2_BUCKET_NAME"),
+    accessKeyId: get("R2_ACCESS_KEY_ID"),
+    secretAccessKey: get("R2_SECRET_ACCESS_KEY"),
+  },
+
   turnstileSecret: get("TURNSTILE_SECRET_KEY"),
 
   admin: {
@@ -157,6 +165,8 @@ export const services = Object.freeze({
       env.cloudinary.apiKey &&
       env.cloudinary.apiSecret,
     ),
+
+  r2: () => Boolean(env.r2.accountId && env.r2.bucket && env.r2.accessKeyId && env.r2.secretAccessKey),
 
   turnstile: () => Boolean(env.turnstileSecret),
 });

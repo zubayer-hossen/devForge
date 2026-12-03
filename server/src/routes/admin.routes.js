@@ -4,6 +4,8 @@ import * as c from '../controllers/admin.controller.js';
 import * as t from '../controllers/task.controller.js';
 import * as sub from '../controllers/submission.controller.js';
 import * as lib from '../controllers/library.controller.js';
+import adminQuizRoutes from './admin-quizzes.routes.js';
+import { adminAttendanceRouter } from './attendance.routes.js';
 import { validate } from '../middlewares/validate.js';
 import { authenticate, requireApproved, requireAdmin, requireSuperAdmin } from '../middlewares/auth.js';
 import { uploadSingle, parseDataField } from '../middlewares/upload.js';
@@ -17,7 +19,7 @@ import {
 } from '../validators/task.validator.js';
 import { adminSubmissionsQuery, reviewSchema } from '../validators/submission.validator.js';
 import { pointsAdjustSchema } from '../validators/gamification.validator.js';
-import { resourceSchema, announcementSchema, scheduleSchema, adminAnnouncementsQuery } from '../validators/library.validator.js';
+import { resourceSchema, resourceVideoUploadSchema, announcementSchema, scheduleSchema, adminAnnouncementsQuery } from '../validators/library.validator.js';
 
 const testEmailLimiter = rateLimit({
   windowMs: 10 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false,
@@ -27,6 +29,8 @@ const testEmailLimiter = rateLimit({
 const r = Router();
 // প্রতিটি অ্যাডমিন রুটে: লগইন + অনুমোদিত + অ্যাডমিন রোল (সার্ভারেই যাচাই)
 r.use(authenticate, requireApproved, requireAdmin);
+r.use('/quizzes', adminQuizRoutes);
+r.use('/attendance', adminAttendanceRouter);
 
 r.get('/stats', c.overview);
 r.get('/counts', c.counts);
@@ -82,7 +86,12 @@ r.get('/submissions/:id', validate(idParam, 'params'), sub.adminOne);
 r.post('/submissions/:id/start-review', validate(idParam, 'params'), sub.adminStart);
 r.post('/submissions/:id/review', validate(idParam, 'params'), validate(reviewSchema), sub.adminReview);
 
-// ---- রিসোর্স (multipart: 'data' = JSON, 'file' = ঐচ্ছিক ফাইল) ----
+// ---- রিসোর্স: বড় ভিডিও সরাসরি Cloudflare R2-তে upload ----
+r.post('/resources/video-upload-url', uploadLimiter, validate(resourceVideoUploadSchema), lib.resourceVideoUploadUrl);
+r.post('/resources/r2', validate(resourceSchema), lib.resourceCreateR2);
+r.put('/resources/:id/r2', validate(idParam, 'params'), validate(resourceSchema), lib.resourceUpdateR2);
+
+// ---- অন্যান্য রিসোর্স (multipart: 'data' = JSON, 'file' = ঐচ্ছিক ফাইল) ----
 r.post('/resources', uploadLimiter, uploadSingle('file', { optional: true }), parseDataField, validate(resourceSchema), lib.resourceCreate);
 r.put('/resources/:id', validate(idParam, 'params'), uploadLimiter, uploadSingle('file', { optional: true }), parseDataField, validate(resourceSchema), lib.resourceUpdate);
 r.delete('/resources/:id', validate(idParam, 'params'), lib.resourceDelete);

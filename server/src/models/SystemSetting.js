@@ -13,8 +13,8 @@ const schema = new mongoose.Schema(
     theme: { type: String, enum: ['dark', 'light', 'system'], default: 'dark' },
     communityRules: { type: String, default: '', maxlength: 20000 },
     upload: {
-      maxFileSizeMB: { type: Number, default: 5, min: 1, max: 25 },
-      allowedMimeTypes: { type: [String], default: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/zip'] },
+      maxFileSizeMB: { type: Number, default: 25, min: 1, max: 25 },
+      allowedMimeTypes: { type: [String], default: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'application/zip', 'video/mp4', 'video/webm'] },
     },
     emailProvider: { type: String, enum: ['brevo', 'resend'], default: 'brevo' },
     notifications: {

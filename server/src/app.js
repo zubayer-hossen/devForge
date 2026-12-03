@@ -13,6 +13,7 @@ import { csrfGuard } from "./middlewares/csrf.js";
 import authRoutes from "./routes/auth.routes.js";
 import publicRoutes from "./routes/public.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import adminQuizRoutes from "./routes/admin-quizzes.routes.js";
 import meRoutes from "./routes/me.routes.js";
 import taskRoutes from "./routes/tasks.routes.js";
 import submissionRoutes from "./routes/submissions.routes.js";
@@ -22,7 +23,7 @@ import {
 } from "./routes/library.routes.js";
 import forumRoutes from "./routes/forum.routes.js";
 import quizRoutes from "./routes/quizzes.routes.js";
-import adminQuizRoutes from "./routes/admin-quizzes.routes.js";
+import attendanceRoutes from "./routes/attendance.routes.js";
 import {
   notificationsRouter,
   leaderboardRouter,
@@ -34,13 +35,14 @@ export function createApp() {
   // Vercel proxy ব্যবহার করলে Render-এ TRUST_PROXY_HOPS=2 দিন
   app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 1);
 
-  app.use(helmet());
+  app.use(helmet({ contentSecurityPolicy: { directives: { frameSrc: ["'self'", 'https://www.youtube-nocookie.com'], mediaSrc: ["'self'", 'https:'] } } }));
   app.use(
     cors({
       origin: env.clientUrl,
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-      allowedHeaders: ["Content-Type", "X-Requested-With"],
+      allowedHeaders: ["Content-Type", "X-Requested-With", "Range"],
+      exposedHeaders: ["Accept-Ranges", "Content-Range", "Content-Length"],
     }),
   );
   app.use(express.json({ limit: "1mb" }));
@@ -64,7 +66,9 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/public", publicRoutes);
   app.use("/api/admin", adminRoutes);
+  // Backward-compatible direct mount: /api prefix is owned by the server, not by client endpoints.
   app.use("/api/admin/quizzes", adminQuizRoutes);
+
   app.use("/api/me", meRoutes);
   app.use("/api/tasks", taskRoutes);
   app.use("/api/submissions", submissionRoutes);
@@ -74,6 +78,7 @@ export function createApp() {
   app.use("/api/notifications", notificationsRouter);
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/quizzes", quizRoutes);
+  app.use("/api/attendance", attendanceRoutes);
   // পরবর্তী ধাপগুলোতে /api/admin, /api/tasks ইত্যাদি রুট এখানে যুক্ত হবে।
 
   app.use(notFound);

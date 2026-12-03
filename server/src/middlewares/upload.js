@@ -9,7 +9,9 @@ export function uploadSingle(field, { imagesOnly = false, maxMB, optional = fals
   return asyncHandler(async (req, res, next) => {
     const settings = await getSettings();
     const limitMB = Math.min(maxMB ?? settings.upload.maxFileSizeMB, settings.upload.maxFileSizeMB);
-    const allowed = settings.upload.allowedMimeTypes.filter((m) => !imagesOnly || m.startsWith('image/'));
+    // Lesson video uploads are supported for the Resource module; signature + extension checks still apply below.
+    const configured = [...new Set([...settings.upload.allowedMimeTypes, ...(field === 'file' ? ['video/mp4', 'video/webm'] : [])])];
+    const allowed = configured.filter((m) => !imagesOnly || m.startsWith('image/'));
 
     const parser = multer({
       storage: multer.memoryStorage(),

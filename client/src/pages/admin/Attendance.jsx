@@ -1,0 +1,46 @@
+import { useMemo, useState } from 'react';
+import { CalendarDays, CheckCircle2, Clipboard, Clock3, LockKeyhole, Plus, RefreshCw, Users, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import Button from '../../components/ui/Button';
+import Alert from '../../components/ui/Alert';
+import { Input, Textarea } from '../../components/ui/Field';
+import { adminApi } from '../../api/adminApi';
+import { useFetch } from '../../hooks/useFetch';
+import { usePageTitle } from '../../hooks/usePageTitle';
+import { getErrorSummary } from '../../utils/errors';
+
+const localToday = () => { const d = new Date(); const off = d.getTimezoneOffset(); return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10); };
+export default function AdminAttendance() {
+  usePageTitle('ক্লাস Attendance');
+  const sessions = useFetch(() => adminApi.attendanceSessions(), []);
+  const [showForm, setShowForm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [activeCode, setActiveCode] = useState(null);
+  const [roster, setRoster] = useState(null);
+  const [form, setForm] = useState({ title: '', description: '', dateKey: localToday(), start: '09:00', end: '11:00' });
+  const stats = useMemo(() => ({ total: sessions.data?.length || 0, open: sessions.data?.filter((s) => s.status === 'OPEN').length || 0, present: sessions.data?.reduce((n, s) => n + (s.presentCount || 0), 0) || 0 }), [sessions.data]);
+  const refresh = () => sessions.reload();
+  const create = async (e) => {
+    e.preventDefault(); setError(''); setBusy(true);
+    try {
+      const startsAt = new Date(`${form.dateKey}T${form.start}:00`).toISOString();
+      const endsAt = new Date(`${form.dateKey}T${form.end}:00`).toISOString();
+      await adminApi.createAttendanceSession({ title: form.title, description: form.description, dateKey: form.dateKey, startsAt, endsAt });
+      toast.success('ক্লাস সেশন তৈরি হয়েছে'); setShowForm(false); setForm({ title: '', description: '', dateKey: localToday(), start: '09:00', end: '11:00' }); refresh();
+    } catch (e2) { setError(getErrorSummary(e2)); } finally { setBusy(false); }
+  };
+  const open = async (s) => { setBusy(true); try { const res = await adminApi.openAttendanceSession(s._id); setActiveCode({ sessionId: s._id, title: s.title, code: res.data.code, expiresAt: res.data.expiresAt }); toast.success('নতুন Attendance code তৈরি হয়েছে'); refresh(); } catch (e) { toast.error(getErrorSummary(e)); } finally { setBusy(false); } };
+  const close = async (s) => { setBusy(true); try { await adminApi.closeAttendanceSession(s._id); if (activeCode?.sessionId === s._id) setActiveCode(null); toast.success('Attendance বন্ধ হয়েছে'); refresh(); } catch (e) { toast.error(getErrorSummary(e)); } finally { setBusy(false); } };
+  const showRoster = async (s) => { try { const res = await adminApi.attendanceRoster(s._id); setRoster(res); } catch (e) { toast.error(getErrorSummary(e)); } };
+  const copyCode = async () => { if (activeCode?.code) { await navigator.clipboard.writeText(activeCode.code); toast.success('কোড কপি হয়েছে'); } };
+
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-violet-500">CLASSROOM CONTROL</p><h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">ক্লাস Attendance</h1><p className="mt-1 text-sm text-slate-500">প্রতিটি ক্লাসের জন্য আলাদা session ও short-lived attendance code পরিচালনা করুন।</p></div><Button onClick={() => setShowForm((v) => !v)}><Plus className="h-4 w-4" /> নতুন ক্লাস সেশন</Button></div>
+    <div className="grid gap-3 sm:grid-cols-3">{[{ label: 'মোট ক্লাস', value: stats.total, icon: CalendarDays }, { label: 'Attendance Open', value: stats.open, icon: Clock3 }, { label: 'মোট উপস্থিতি', value: stats.present, icon: Users }].map((x) => <div key={x.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900"><div className="flex items-center justify-between text-sm text-slate-500"><span>{x.label}</span><x.icon className="h-4 w-4 text-violet-500" /></div><p className="mt-2 text-3xl font-black">{x.value}</p></div>)}</div>
+    {showForm && <form onSubmit={create} className="space-y-4 rounded-2xl border border-violet-300/40 bg-violet-50/50 p-5 dark:border-violet-400/20 dark:bg-violet-500/5"><div className="flex items-center justify-between"><h2 className="font-bold">নতুন ক্লাস তৈরি করুন</h2><button type="button" onClick={() => setShowForm(false)}><XCircle className="h-5 w-5" /></button></div>{error && <Alert variant="error">{error}</Alert>}<div className="grid gap-3 sm:grid-cols-2"><Input label="ক্লাসের নাম" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} required maxLength={160} /><Input label="তারিখ" type="date" value={form.dateKey} onChange={(e) => setForm((f) => ({ ...f, dateKey: e.target.value }))} required /><Input label="শুরুর সময়" type="time" value={form.start} onChange={(e) => setForm((f) => ({ ...f, start: e.target.value }))} required /><Input label="শেষের সময়" type="time" value={form.end} onChange={(e) => setForm((f) => ({ ...f, end: e.target.value }))} required /></div><Textarea label="ক্লাসের বিবরণ (ঐচ্ছিক)" rows={2} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} /><Button type="submit" loading={busy}>সেশন তৈরি করুন</Button></form>}
+    {activeCode && <div className="rounded-2xl border border-emerald-400/40 bg-emerald-50 p-5 dark:border-emerald-400/20 dark:bg-emerald-500/10"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">LIVE ATTENDANCE CODE</p><h2 className="mt-1 font-bold">{activeCode.title}</h2></div><Button variant="secondary" size="sm" onClick={() => setActiveCode(null)}>বন্ধ করুন</Button></div><div className="mt-4 flex flex-wrap items-center gap-3"><p className="rounded-xl bg-white px-5 py-3 font-mono text-3xl font-black tracking-[.35em] text-slate-950 dark:bg-slate-950 dark:text-emerald-300">{activeCode.code}</p><Button onClick={copyCode}><Clipboard className="h-4 w-4" /> কোড কপি</Button><span className="text-xs text-slate-500">কোডটি ৫ মিনিটের জন্য কার্যকর। প্রয়োজনে নতুন কোড তৈরি করুন।</span></div></div>}
+    {sessions.loading && !sessions.data ? <p className="py-10 text-center text-slate-500">সেশন লোড হচ্ছে...</p> : (sessions.data || []).length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 dark:border-white/15">এখনো কোনো ক্লাস সেশন তৈরি করা হয়নি।</div> : <div className="space-y-3">{sessions.data.map((s) => <article key={s._id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-bold">{s.title}</h2><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${s.status === 'OPEN' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : s.status === 'CLOSED' ? 'bg-slate-100 text-slate-500 dark:bg-white/10' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}`}>{s.status}</span></div><p className="mt-1 text-sm text-slate-500">{s.dateKey} • {new Date(s.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – {new Date(s.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p><p className="mt-2 text-xs text-slate-500">{s.presentCount || 0} জন উপস্থিত</p></div><div className="flex flex-wrap gap-2">{s.status !== 'CLOSED' && <Button size="sm" onClick={() => open(s)} loading={busy}><RefreshCw className="h-3.5 w-3.5" /> {s.status === 'OPEN' ? 'কোড Refresh' : 'Attendance Open'}</Button>}{s.status !== 'CLOSED' && <Button size="sm" variant="secondary" onClick={() => close(s)}><XCircle className="h-3.5 w-3.5" /> Close</Button>}<Button size="sm" variant="secondary" onClick={() => showRoster(s)}><Users className="h-3.5 w-3.5" /> উপস্থিতি</Button></div></div></article>)}</div>}
+    {roster && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3"><div className="max-h-[85vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 dark:bg-slate-900"><div className="flex items-center justify-between"><div><h2 className="text-lg font-bold">{roster.session.title}</h2><p className="text-xs text-slate-500">উপস্থিত সদস্যদের তালিকা</p></div><button onClick={() => setRoster(null)}><XCircle className="h-5 w-5" /></button></div><div className="mt-4 space-y-2">{roster.records.length ? roster.records.map((r) => <div key={r._id} className="flex items-center justify-between rounded-xl bg-slate-50 p-3 dark:bg-white/5"><div><p className="text-sm font-semibold">{r.user?.fullName}</p><p className="text-xs text-slate-500">@{r.user?.username} • {r.user?.email}</p></div><span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600"><CheckCircle2 className="h-4 w-4" /> উপস্থিত</span></div>) : <p className="py-8 text-center text-slate-500">এখনো কেউ Attendance দেয়নি।</p>}</div></div></div>}
+  </div>;
+}

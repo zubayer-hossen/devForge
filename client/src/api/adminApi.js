@@ -5,6 +5,12 @@ const mutate = (method, url, data) => api({ method, url, data }).then((r) => r.d
 
 export const adminApi = {
   quizzes: () => get('/admin/quizzes'),
+  attendanceSessions: () => get('/admin/attendance/sessions'),
+  createAttendanceSession: (body) => mutate('post', '/admin/attendance/sessions', body),
+  openAttendanceSession: (id) => mutate('post', `/admin/attendance/sessions/${id}/open`),
+  closeAttendanceSession: (id) => mutate('post', `/admin/attendance/sessions/${id}/close`),
+  attendanceRoster: (id) => get(`/admin/attendance/sessions/${id}/roster`),
+  markPresent: (id, userId) => mutate('post', `/admin/attendance/sessions/${id}/members/${userId}/present`),
   createQuiz: (body) => mutate('post', '/admin/quizzes', body),
   updateQuiz: (id, body) => mutate('put', `/admin/quizzes/${id}`, body),
   setQuizStatus: (id, status) => mutate('patch', `/admin/quizzes/${id}/status`, { status }),
@@ -45,6 +51,19 @@ export const adminApi = {
   reviewSubmission: (id, body) => mutate('post', `/admin/submissions/${id}/review`, body),
   createResource: (formData) => mutate('post', '/admin/resources', formData),
   updateResource: (id, formData) => mutate('put', `/admin/resources/${id}`, formData),
+  createResourceVideoUpload: (body) => api.post('/admin/resources/video-upload-url', body).then((r) => r.data.data),
+  createResourceR2: (body) => mutate('post', '/admin/resources/r2', body),
+  updateResourceR2: (id, body) => mutate('put', `/admin/resources/${id}/r2`, body),
+  uploadVideoToR2: (uploadUrl, file, onProgress) => new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100)); };
+    xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`R2 upload failed (${xhr.status})`));
+    xhr.onerror = () => reject(new Error('R2 upload network error'));
+    xhr.onabort = () => reject(new Error('R2 upload cancelled'));
+    xhr.send(file);
+  }),
   deleteResource: (id) => mutate('delete', `/admin/resources/${id}`),
   announcements: (params) => get('/admin/announcements', params),
   createAnnouncement: (body) => mutate('post', '/admin/announcements', body),

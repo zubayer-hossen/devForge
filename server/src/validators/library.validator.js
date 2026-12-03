@@ -25,7 +25,9 @@ export const resourceSchema = z.object({
   url: z.union([httpUrl, z.literal('')]).default(''),
   tags: z.array(z.string().trim().toLowerCase().min(1).max(30)).max(15).default([]),
   pinned: z.boolean().default(false),
+  session: objectId.nullable().optional(),
   removeFile: z.boolean().default(false),
+  r2Upload: z.object({ objectKey: z.string().min(1).max(500), filename: z.string().min(1).max(150), contentType: z.enum(['video/mp4', 'video/webm']), size: z.number().int().positive().max(200 * 1024 * 1024) }).optional(),
 }).superRefine((d, ctx) => {
   if (d.url && HOSTS[d.type] && !linkHostAllowed(d.url, HOSTS[d.type])) {
     ctx.addIssue({ code: 'custom', path: ['url'], message: HOST_MSG[d.type] });
@@ -34,6 +36,12 @@ export const resourceSchema = z.object({
 
 const page = z.coerce.number().int().min(1).default(1);
 const limit = z.coerce.number().int().min(1).max(100).default(12);
+
+export const resourceVideoUploadSchema = z.object({
+  filename: z.string().trim().min(1).max(150),
+  contentType: z.enum(['video/mp4', 'video/webm']),
+  size: z.number().int().positive().max(200 * 1024 * 1024),
+});
 
 export const resourcesQuery = z.object({
   page, limit,
@@ -47,6 +55,7 @@ export const announcementSchema = z.object({
   title: z.string().trim().min(3, 'শিরোনাম কমপক্ষে ৩ অক্ষর').max(150),
   body: z.string().trim().min(3, 'ঘোষণার বিবরণ লিখুন').max(10000),
   pinned: z.boolean().default(false),
+  session: objectId.nullable().optional(),
   sendEmail: z.boolean().default(false),
   audienceGroups: z.array(objectId).max(50).default([]),
 });
@@ -56,3 +65,7 @@ export const adminAnnouncementsQuery = z.object({
   status: z.enum(['DRAFT', 'SCHEDULED', 'PUBLISHED']).optional(),
 });
 export const memberAnnouncementsQuery = z.object({ page, limit: z.coerce.number().int().min(1).max(50).default(10) });
+
+export const videoNoteSchema = z.object({ timestamp: z.coerce.number().min(0).max(86400), content: z.string().trim().min(1).max(3000) });
+export const resourceIdParam = z.object({ id: objectId });
+export const resourceNoteParams = z.object({ id: objectId, noteId: objectId });

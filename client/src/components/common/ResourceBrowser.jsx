@@ -32,6 +32,8 @@ import { useFetch } from '../../hooks/useFetch';
 import { useDebounce } from '../../hooks/useDebounce';
 import { RESOURCE_TYPE_LABEL } from '../../utils/labels';
 import { cn } from '../../utils/cn';
+import VideoLessonModal from './VideoLessonModal';
+import { apiUrl } from '../../api/client';
 
 // রিসোর্স তালিকা + সার্চ/ফিল্টার/ট্যাগ/পেজিনেশন; সদস্য ও অ্যাডমিন দুই পেজেই ব্যবহৃত।
 // renderActions(resource): অ্যাডমিন পেজে সম্পাদনা/মোছার বাটন; refreshToken বদলালে তালিকা নতুন করে লোড হয়।
@@ -228,6 +230,7 @@ export default function ResourceBrowser({ renderActions, refreshToken = 0 }) {
   const [f, setF] = useState({ search: '', type: '', category: '', tag: '' });
   const [page, setPage] = useState(1);
   const [clickCounts, setClickCounts] = useState(readStoredClicks);
+  const [activeVideo, setActiveVideo] = useState(null);
   const q = useDebounce(f.search);
 
   useEffect(() => {
@@ -450,6 +453,7 @@ export default function ResourceBrowser({ renderActions, refreshToken = 0 }) {
         >
           {items.map((r, idx) => {
             const isYT = Boolean(r.url && isYouTubeUrl(r.url));
+            const isVideo = Boolean(r.streamUrl || isYT || r.type === 'VIDEO');
             const th = isYT
               ? {
                   topBar: 'from-red-600 via-rose-500 to-amber-400',
@@ -674,12 +678,10 @@ export default function ResourceBrowser({ renderActions, refreshToken = 0 }) {
                       )}
                     >
                       <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                        {r.url && (
-                          <a
-                            href={r.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => recordClick(r._id)}
+                        {r.url && (isYT ? (
+                          <button
+                            type="button"
+                            onClick={() => { recordClick(r._id); setActiveVideo(r); }}
                             className={cn(
                               'group/btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 active:scale-[0.97]',
                               th.primaryBtn,
@@ -705,12 +707,21 @@ export default function ResourceBrowser({ renderActions, refreshToken = 0 }) {
                                 />
                               )}
                             </span>
+                          </button>
+                        ) : (
+                          <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(r._id)} className={cn('group/btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 active:scale-[0.97]', th.primaryBtn, focusRing)}>
+                            <span>{linkLabel}</span><ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                           </a>
+                        ))}
+
+                        {r.streamUrl && (
+                          <button type="button" onClick={() => { recordClick(r._id); setActiveVideo(r); }} className={cn('inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition active:scale-[.97]', th.primaryBtn, focusRing)}>ভিডিও দেখুন <ArrowUpRight className="h-4 w-4" />
+                          </button>
                         )}
 
-                        {r.file?.url && (
+                        {r.file?.url && !isVideo && (
                           <a
-                            href={r.file.url}
+                            href={apiUrl(`/resources/${r._id}/content`)}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => recordClick(r._id)}
@@ -750,6 +761,7 @@ export default function ResourceBrowser({ renderActions, refreshToken = 0 }) {
       )}
 
       <Pagination pagination={data?.pagination} onPage={setPage} />
+      {activeVideo && <VideoLessonModal resource={activeVideo} onClose={() => setActiveVideo(null)} />}
     </div>
   );
 }

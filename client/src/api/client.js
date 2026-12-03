@@ -1,12 +1,18 @@
 import axios from 'axios';
 
 // X-Requested-With হেডার সার্ভারের CSRF সুরক্ষার জন্য বাধ্যতামূলক
+const configuredBase = String(import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+// VITE_API_URL-এ /api থাকলে সেটিই shared prefix; endpoint-এ আর /api লেখা হবে না।
+const apiBase = configuredBase === '/api' || configuredBase.endsWith('/api') ? configuredBase : `${configuredBase}/api`;
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: apiBase,
   withCredentials: true,
   headers: { 'X-Requested-With': 'DevForge' },
   timeout: 20000,
 });
+
+export const apiUrl = (path) => `${api.defaults.baseURL.replace(/\/+$/, '')}/${String(path).replace(/^\/+/, '')}`;
 
 const NO_REFRESH = [
   '/auth/login', '/auth/register', '/auth/refresh', '/auth/verify-email',

@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { Award, BookOpen, ClipboardList, FolderGit2, LayoutDashboard, Megaphone, MessagesSquare, ShieldCheck, Trophy, UserCircle, Brain } from 'lucide-react';
+import { Award, BookOpen, ClipboardList, FolderGit2, LayoutDashboard, Megaphone, MessagesSquare, ShieldCheck, Trophy, UserCircle, Brain, CalendarCheck } from 'lucide-react';
 import AppShell from '../components/common/AppShell';
 import { ADMIN_ROLES, PATHS, STAFF_ROLES } from '../constants';
 
@@ -8,6 +8,7 @@ const items = [
   { to: '/dashboard', label: 'ড্যাশবোর্ড', icon: LayoutDashboard, end: true },
   { to: '/dashboard/tasks', label: 'আমার টাস্ক', icon: ClipboardList },
   { to: '/dashboard/quizzes', label: 'স্মার্ট কুইজ', icon: Brain },
+  { to: '/dashboard/attendance', label: 'ক্লাস Attendance', icon: CalendarCheck },
   { to: '/dashboard/submissions', label: 'আমার সাবমিশন', icon: FolderGit2 },
   { to: '/dashboard/forum', label: 'ফোরাম', icon: MessagesSquare },
   { to: '/dashboard/resources', label: 'রিসোর্স', icon: BookOpen },

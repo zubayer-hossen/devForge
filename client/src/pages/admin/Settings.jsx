@@ -15,7 +15,7 @@ import { getErrorSummary } from '../../utils/errors';
 
 const MIME = [
   ['image/jpeg', 'JPEG ছবি'], ['image/png', 'PNG ছবি'], ['image/webp', 'WebP ছবি'], ['image/gif', 'GIF ছবি'],
-  ['application/pdf', 'PDF'], ['application/zip', 'ZIP'], ['text/plain', 'টেক্সট ফাইল'], ['application/json', 'JSON'],
+  ['application/pdf', 'PDF'], ['application/zip', 'ZIP'], ['text/plain', 'টেক্সট ফাইল'], ['application/json', 'JSON'], ['video/mp4', 'MP4 ভিডিও'], ['video/webm', 'WebM ভিডিও'],
 ];
 
 const toForm = (s) => ({

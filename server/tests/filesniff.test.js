@@ -9,6 +9,8 @@ const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.from([1, 2, 3, 4]), Buff
 const pdf = Buffer.from('%PDF-1.7\n...');
 const zip = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0]);
 const html = Buffer.from('<html><script>alert(1)</script></html>');
+const mp4 = Buffer.from('0000ftypisom0000');
+const webm = Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0, 0]);
 
 test('সঠিক signature চেনা যায়', () => {
   assert.equal(matchesSignature('image/jpeg', jpeg), true);
@@ -17,6 +19,8 @@ test('সঠিক signature চেনা যায়', () => {
   assert.equal(matchesSignature('image/webp', webp), true);
   assert.equal(matchesSignature('application/pdf', pdf), true);
   assert.equal(matchesSignature('application/zip', zip), true);
+  assert.equal(matchesSignature('video/mp4', mp4), true);
+  assert.equal(matchesSignature('video/webm', webm), true);
 });
 test('MIME জাল করা ফাইল ধরা পড়ে (HTML-কে ছবি বলা)', () => {
   assert.equal(matchesSignature('image/png', html), false);
@@ -41,4 +45,6 @@ test('এক্সটেনশন ও MIME মিল', () => {
   assert.equal(extensionAllowed('image/png', 'shell.php.png'), true);
   assert.equal(extensionAllowed('image/png', 'noext'), false);
   assert.equal(extensionAllowed('application/pdf', undefined), false);
+  assert.equal(extensionAllowed('video/mp4', 'lesson.mp4'), true);
+  assert.equal(extensionAllowed('video/webm', 'lesson.webm'), true);
 });

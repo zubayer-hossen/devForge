@@ -20,3 +20,7 @@ export { default as SystemSetting } from './SystemSetting.js';
 
 export { default as Quiz } from './Quiz.js';
 export { default as QuizAttempt } from './QuizAttempt.js';
+
+export { default as ClassSession } from './ClassSession.js';
+export { default as AttendanceRecord } from './AttendanceRecord.js';
+export { default as VideoNote } from './VideoNote.js';

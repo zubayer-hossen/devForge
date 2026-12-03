@@ -1,0 +1,11 @@
+import * as attendance from '../services/attendance.service.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ok } from '../utils/response.js';
+export const adminList = asyncHandler(async (_req, res) => ok(res, await attendance.adminList()));
+export const create = asyncHandler(async (req, res) => ok(res, await attendance.createSession(req.body, req.user, req), 'ক্লাস সেশন তৈরি হয়েছে', 201));
+export const open = asyncHandler(async (req, res) => ok(res, await attendance.openSession(req.params.id, req.user, req), 'Attendance code তৈরি হয়েছে'));
+export const close = asyncHandler(async (req, res) => ok(res, await attendance.closeSession(req.params.id, req.user, req), 'ক্লাস সেশন বন্ধ হয়েছে'));
+export const roster = asyncHandler(async (req, res) => ok(res, await attendance.attendanceRoster(req.params.id)));
+export const markPresent = asyncHandler(async (req, res) => ok(res, await attendance.markPresent(req.params.id, req.params.userId, req.user, req), 'উপস্থিতি যোগ হয়েছে'));
+export const memberList = asyncHandler(async (req, res) => ok(res, await attendance.memberSessions(req.user)));
+export const checkIn = asyncHandler(async (req, res) => ok(res, await attendance.checkIn(req.params.id, req.body.code, req.user, req), 'Attendance সফল হয়েছে'));
